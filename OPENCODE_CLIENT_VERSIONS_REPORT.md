@@ -1,6 +1,6 @@
 # OpenCode client 2.0.22 → 2.0.24 integration report
 
-**Historical report:** The platform now resolves `@opencode/client`, `@opencode/protocol`, and `@opencode/schema` at 2.3.0. See the latest compatibility follow-up below.
+**Historical report:** The platform now resolves `@opencode/client`, `@opencode/protocol`, and `@opencode/schema` at 2.4.3. See the latest compatibility follow-up below.
 
 **Reviewed:** 2026-10-08
 
@@ -252,3 +252,37 @@ The [2.3.0 release notes](https://github.com/anomalyco/opencode/releases/tag/v2.
 Validation: TypeScript checks passed for the shared API client, API hooks, web app, and mobile app. `git diff --check` passed. Installation reported the existing legacy web Effect peer warning.
 
 The SDK update does not automatically add upstream UI features. No live server, browser, or native-device interaction was exercised.
+
+## 2.4.3 compatibility follow-up (2026-12-02)
+
+The npm stable `latest` tag was queried directly: client, protocol, and schema are all **2.4.3**, published November 29. The web app and shared API client now request `^2.4.3`, and the lockfile resolves all three packages to 2.4.3. API hooks and native mobile inherit the shared client upgrade. The lockfile changes are limited to these three packages; Effect remains at the compatible 4.1.0.
+
+Sources: published [client metadata](https://registry.npmjs.org/@opencode/client/2.4.3), [protocol metadata](https://registry.npmjs.org/@opencode/protocol/2.4.3), [schema metadata](https://registry.npmjs.org/@opencode/schema/2.4.3), and the [official versioned changelog](https://github.com/anomalyco/opencode/blob/v2.4.3/CHANGELOG.md), reviewed from 2.3.1 through 2.4.3.
+
+### Breaking changes and upgrade considerations
+
+- The experimental schedule API was removed in favor of `client.experimental.automation.*`. Config now uses `compaction.background`; the old experimental background-compaction setting and shell-timeout flag were removed. No usage of these removed surfaces was found in this repository.
+- On an upgraded runtime, model/provider endpoints can initially return partial catalogs while plugins load. Upstream recommends refreshing on corresponding update events. Existing web inventory invalidation handles provider and agent updates but does not explicitly handle `model.updated`; mobile has no equivalent catalog-event invalidation. Both apps use `useOpencodeInventory`, which already polls every 2 seconds while models or agents are empty, every 5 seconds during its initial two-minute window once populated, and every 60 seconds afterward. This mitigates startup loading gaps, but new plugin entries can appear with a polling delay. Live runtime validation remains outstanding.
+- Runtime shell timeouts now background unfinished commands; foreground `timeout: 0` uses the default 120 seconds. Automation shell actions instead fail and stop at their timeout. Background compaction is enabled by default and may incur token costs even when its summary is unused.
+- GitHub Copilot runtime authentication no longer reads `GITHUB_TOKEN`; use `COPILOT_GITHUB_TOKEN` or OAuth. The image tool was renamed to `generate_image`, which can require a new saved approval. MCP protocol negotiation and plugin auto-updates also changed.
+- Sending messages, commands, skills, or shell commands to an archived session now unarchives it on an upgraded runtime.
+
+No application source migration was required by the compilation checks. These findings distinguish removed SDK surfaces from changes that require a runtime upgrade; they do not establish live client/server compatibility.
+
+### Published API recheck (2026-12-02)
+
+The published 2.3.0 and 2.4.3 client tarballs were downloaded and their Promise declarations compared directly. Package export paths and optional Effect/Solid peer requirements are unchanged. The removed client methods are the six experimental schedule operations; schedule types and the schedule error guard are also removed. Generated config types additionally remove `experimental.schedules` and `experimental.mcp_events`. None of these removed surfaces is used in the platform or core code.
+
+`VoiceModel` now requires `name` and `engine`, which breaks older typed mocks or older-server responses assumed to satisfy that shape; this repository does not use that type or the voice-model API. Job and event unions gain variants, and file upload input also accepts `Blob`. The generated prompt, command, session creation, message-list response, inbox-update, and form-reply declarations compared unchanged. No removed event variants were found.
+
+The 2.4.3 changelog's gzip note concerns runtime provider requests to hosted OpenCode model endpoints, not browser/mobile SDK requests to Vibeongo's proxy; see the [implementation PR](https://github.com/anomalyco/opencode/pull/67053). It does not require adding gzip handling to the app's prompt transport.
+
+### Validation and runtime limits
+
+- Shared API client and API hooks: TypeScript compilation passed (`tsc -p tsconfig.json`).
+- Web app: Next.js route type generation and TypeScript compilation passed (`next typegen`, then `tsc --noEmit --incremental false`).
+- Native mobile: TypeScript compilation passed (`tsc --noEmit --incremental false`).
+- Direct ESM smoke check passed for the installed 2.4.3 Promise client, missing-location error guard, Git initialization, session commands/model switching/revert commit, the five migrated experimental methods, and job listing.
+- Frozen offline installation with pnpm 9.0.0 passed (`install --frozen-lockfile --offline --ignore-scripts`); `git diff --check` passed.
+
+The deployed OpenCode executable was not upgraded or exercised. Runtime provisioning and startup retain their existing behavior without version enforcement or forced upgrades. No browser or native-device interaction was exercised. Installation reports the existing legacy web Effect peer incompatibility.
