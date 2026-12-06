@@ -536,8 +536,8 @@ importers:
   apps/web-app:
     dependencies:
       '@opencode/client':
-        specifier: ^2.4.3
-        version: 2.4.3(effect@4.1.0)
+        specifier: ^2.4.5
+        version: 2.4.5(effect@4.1.0)
       '@pierre/diffs':
         specifier: 1.5.1
         version: 1.5.1(@shikijs/themes@4.6.0)(react-dom@19.2.4(react@19.2.4))(react@19.2.4)
@@ -636,8 +636,8 @@ importers:
   packages/api-client:
     dependencies:
       '@opencode/client':
-        specifier: ^2.4.3
-        version: 2.4.3(effect@4.1.0)
+        specifier: ^2.4.5
+        version: 2.4.5(effect@4.1.0)
       '@repo/db':
         specifier: workspace:*
         version: link:../database
@@ -2782,8 +2782,8 @@ packages:
     resolution: {integrity: sha512-da6KbdNCV5sr1/txD896V+6W0iamFWrvVl8cHkBSPT+YlvmT3DwXa4jxZnQc+gnuTEqSWbBeoSZYTayXH9wXcw==}
     engines: {node: '>= 20'}
 
-  '@opencode/client@2.4.3':
-    resolution: {integrity: sha512-R3hec2CO9EyRbOZM4xvbCetp2lmbCb7+I3AgmjSqOeKBF7xj7pRL3lTamEHwiyMGdk2vFzzily3SgsOVk8sghg==}
+  '@opencode/client@2.4.5':
+    resolution: {integrity: sha512-RSWFOP5I2EvG2FkIUp8n4Qu2sjG1pt8kb6HaAMU/KgWVWrsxjP/Xx6tzrdxKx5oGJG9go087ug4LwxdWuoXqEw==}
     peerDependencies:
       effect: 4.1.0
       solid-js: '>=1.9.0'
@@ -2793,11 +2793,11 @@ packages:
       solid-js:
         optional: true
 
-  '@opencode/protocol@2.4.3':
-    resolution: {integrity: sha512-SBWqrDzC2su/ZdkpbAMokME9vy58RcEVqe98bra0F8q+OaGGmzBGpFMvldFmW+76fiV2n7vsRYQA4gqlb+JeQg==}
+  '@opencode/protocol@2.4.5':
+    resolution: {integrity: sha512-3/RERxIP5cK001eJu69ydQG6G0wljILNgabcM47wSpsZ8eZSt50Px/HODQCkzdS0oYgccb8WlodyxBksU/8Gag==}
 
-  '@opencode/schema@2.4.3':
-    resolution: {integrity: sha512-+LJ+ARX5cmbqNfATqtyj14Bzhh/+o7qfwv/t0/23QBj8L3mj4Mg3HPq/JFUdWfzMkBZdH7nRepl8BbXUtYtUlg==}
+  '@opencode/schema@2.4.5':
+    resolution: {integrity: sha512-NdBSz9TDD7SdBYnCkESqCu9s8KC21CGDBsE1rYvwW6rfAEc10OGcHseHg9niWttSeiTMihujE8mtkwgv00o/3Q==}
 
   '@opentelemetry/api-logs@0.220.0':
     resolution: {integrity: sha512-CmVa4ImJ+ynfrPMNaAXHET6Bhb44SwzmfyVJFq9ni2jgXJR/l7C6gfVFddNmHP+ZOkP9cf4f9DBe68qVLTHc9w==}
@@ -11986,19 +11986,19 @@ snapshots:
       '@octokit/request-error': 7.1.2
       '@octokit/webhooks-methods': 6.0.0
 
-  '@opencode/client@2.4.3(effect@4.1.0)':
+  '@opencode/client@2.4.5(effect@4.1.0)':
     dependencies:
-      '@opencode/protocol': 2.4.3
-      '@opencode/schema': 2.4.3
+      '@opencode/protocol': 2.4.5
+      '@opencode/schema': 2.4.5
     optionalDependencies:
       effect: 4.1.0
 
-  '@opencode/protocol@2.4.3':
+  '@opencode/protocol@2.4.5':
     dependencies:
-      '@opencode/schema': 2.4.3
+      '@opencode/schema': 2.4.5
       effect: 4.1.0
 
-  '@opencode/schema@2.4.3':
+  '@opencode/schema@2.4.5':
     dependencies:
       '@standard-schema/spec': 1.1.0
       effect: 4.1.0

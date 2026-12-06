@@ -1,6 +1,6 @@
 # OpenCode client 2.0.22 → 2.0.24 integration report
 
-**Historical report:** The platform now resolves `@opencode/client`, `@opencode/protocol`, and `@opencode/schema` at 2.4.3. See the latest compatibility follow-up below.
+**Historical report:** The platform now resolves `@opencode/client`, `@opencode/protocol`, and `@opencode/schema` at 2.4.5. See the latest compatibility follow-up below.
 
 **Reviewed:** 2026-10-08
 
@@ -286,3 +286,31 @@ The 2.4.3 changelog's gzip note concerns runtime provider requests to hosted Ope
 - Frozen offline installation with pnpm 9.0.0 passed (`install --frozen-lockfile --offline --ignore-scripts`); `git diff --check` passed.
 
 The deployed OpenCode executable was not upgraded or exercised. Runtime provisioning and startup retain their existing behavior without version enforcement or forced upgrades. No browser or native-device interaction was exercised. Installation reports the existing legacy web Effect peer incompatibility.
+
+
+## 2.4.5 compatibility follow-up (2026-12-06)
+
+The public npm registry's stable `latest` tag resolves to **2.4.5**, published December 4. The web app and shared API client now request `^2.4.5`; the lockfile resolves client, protocol, and schema to 2.4.5. Native mobile inherits the same SDK through `@repo/api-client` and `@repo/api-hooks`, without a duplicate direct dependency. Only these three packages changed in the lockfile. Effect remains at the compatible 4.1.0; package exports and client peer requirements are unchanged.
+
+Sources: published [client metadata](https://registry.npmjs.org/@opencode/client/2.4.5), [protocol metadata](https://registry.npmjs.org/@opencode/protocol/2.4.5), [schema metadata](https://registry.npmjs.org/@opencode/schema/2.4.5), and official [2.4.4 release notes](https://github.com/anomalyco/opencode/releases/tag/v2.4.4) and [2.4.5 release notes](https://github.com/anomalyco/opencode/releases/tag/v2.4.5). Published 2.4.3 and 2.4.5 tarballs were downloaded and their TypeScript declarations compared directly.
+
+### Breaking changes and application impact
+
+**No breaking change requiring a migration was found in the APIs used by either app.** Both apps and the shared packages compile against 2.4.5 without application source changes. Upstream does change experimental surfaces:
+
+- `experimental.blob.get` now accepts `blobID` instead of `id` and returns blob metadata instead of bytes. Raw bytes are available through `experimental.blob.content`. `BlobInfo` is now a discriminated union with additional required metadata fields. Neither app nor the shared integration uses these blob APIs or types.
+- The `recommended_api` flag was removed; recommended model APIs are now enabled by default. Release notes also remove the transient `mcp_resilience` flag, experimental push relay configuration (`experimental.push.relays` / `OPENCODE_EXPERIMENTAL_PUSH_RELAYS`), and rename shell result `outputPath` to `fullOutputPath`. No references to these settings or result fields were found in the platform or core source.
+- New automation-run, machine-management, blob-management, and durable-tool event APIs are available in the SDK; this dependency upgrade does not add corresponding app features.
+
+Runtime considerations: 2.4.4 stops automatically unarchiving archived OpenCode sessions when prompts, commands, skills, or shell calls are sent, reversing the behavior described in the historical 2.4.3 entry. The app code has no explicit OpenCode archive/unarchive integration; Vibeongo project-session archival is a separate backend action. On a newer runtime, clients that omit a model can inherit the most recent session's model when no default is configured. These are server behavior changes and were not exercised against a running server.
+
+### Validation and limits
+
+- pnpm 9.0.0: `install --frozen-lockfile --ignore-scripts` passed; exactly three packages were replaced.
+- Shared API client and API hooks: TypeScript compilation passed (`tsc -p tsconfig.json`).
+- Web app: Next.js route generation and TypeScript compilation passed (`next typegen`, then `tsc --noEmit --incremental false`).
+- Native mobile: TypeScript compilation passed (`tsc --noEmit --incremental false`).
+- Direct ESM smoke check confirmed installed client 2.4.5, `OpenCode.make`, the missing-location error guard, and 15 integration methods covering Git initialization, session creation/commands/model and agent selection, revert commit, forms, queued-message updates, export, attachments, MCP, and jobs. It did not send network requests.
+- `git diff --check` passed.
+
+The deployed OpenCode executable was not upgraded. No live server, browser, or native-device interactions were tested; compilation and API checks do not establish live compatibility.
